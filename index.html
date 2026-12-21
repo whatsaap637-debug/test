@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GrowthVision | Social Media Client Portal</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root{--bg:#080d0b;--panel:#101916;--panel2:#14211b;--line:#26382e;--green:#39ff14;--yellow:#ffd84d;--muted:#9aaba0;--white:#f3f8f4;--red:#ff6b6b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:700;background:var(--green);color:#071008}
+button.secondary{background:#1c2a22;color:var(--white);border:1px solid var(--line)}button.yellow{background:var(--yellow);color:#171307}button.danger{background:#3a1e20;color:#ffaaaa;border:1px solid #693337}
+input,select,textarea{width:100%;background:#0b120e;color:var(--white);border:1px solid var(--line);border-radius:9px;padding:11px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--green)}
+label{display:block;color:var(--muted);font-size:12px;margin:0 0 6px}.muted{color:var(--muted)}.green{color:var(--green)}.yellowText{color:var(--yellow)}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 20%,#17331e 0%,#080d0b 58%)}
+.login-card{width:min(420px,100%);background:#101916;border:1px solid #34513a;border-radius:22px;padding:30px;box-shadow:0 20px 70px #0009}
+.brand{font-size:22px;font-weight:900;letter-spacing:.4px}.brand span{color:var(--green)}.login-card h1{font-size:26px;margin:28px 0 5px}.field{margin:16px 0}.hint{font-size:12px;color:var(--muted);margin-top:16px}
+.app{display:none;min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#0c1410;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;z-index:5}
+.logo{padding:0 10px 28px}.nav-label{font-size:10px;color:#6f8175;letter-spacing:1.5px;padding:10px}.nav button{display:flex;align-items:center;gap:12px;width:100%;background:transparent;color:#b9c8be;text-align:left;margin:3px 0;padding:12px;border-radius:10px;font-weight:600}.nav button.active,.nav button:hover{background:#17301d;color:var(--green);border:1px solid #285c30}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:16px 8px 0}.user-chip{display:flex;gap:10px;align-items:center}.avatar{width:34px;height:34px;border-radius:50%;background:#25472b;color:var(--green);display:grid;place-items:center;font-weight:900}
+.main{margin-left:245px;padding:28px 32px;max-width:1600px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:28px}.topbar h1{margin:0;font-size:25px}.top-actions{display:flex;gap:10px;align-items:center}.top-actions select{width:auto;min-width:160px}
+.page{display:none}.page.active{display:block}.section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:22px 0 14px}.section-head h2{font-size:17px;margin:0}.grid{display:grid;gap:16px}.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}.card{background:linear-gradient(145deg,#121d17,#0e1511);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}.kpi-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.kpi-value{font-size:27px;font-weight:850;margin:12px 0 4px}.trend{font-size:12px;color:var(--green)}.kpi-icon{color:var(--green);font-size:19px}
+.charts{grid-template-columns:1.6fr 1fr}.chart-card{height:330px}.chart-card canvas{max-height:245px}.platform-grid{grid-template-columns:repeat(4,1fr)}.platform{display:flex;align-items:center;justify-content:space-between}.platform strong{font-size:15px}.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:#1a2c20;color:var(--green)}
+.two-col{grid-template-columns:1fr 1fr}.three-col{grid-template-columns:repeat(3,1fr)}
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:12px}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px;background:#101a14}tr:last-child td{border-bottom:0}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.form-grid .full{grid-column:1/-1}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}.notice{padding:13px 15px;border:1px solid #4a4728;background:#201e11;color:#e8d98a;border-radius:10px;margin:14px 0}.success{border-color:#285c30;background:#102016;color:#a7ff9b}.client-row{display:flex;justify-content:space-between;align-items:center;gap:10px}.client-name{font-weight:750}.small{font-size:12px}.empty{padding:35px;text-align:center;color:var(--muted)}
+.progress{height:8px;background:#27342c;border-radius:10px;overflow:hidden;margin-top:10px}.progress span{display:block;height:100%;background:var(--green);border-radius:10px}
+.mobile-menu{display:none}.file-label{display:inline-flex;align-items:center;gap:8px;background:#1c2a22;color:white;border:1px solid var(--line);padding:10px 14px;border-radius:10px;cursor:pointer;font-weight:700}.file-label input{display:none}
+@media(max-width:1050px){.kpis{grid-template-columns:repeat(2,1fr)}.charts{grid-template-columns:1fr}.platform-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:720px){.sidebar{width:72px;padding:18px 8px}.logo{padding:0 7px 24px}.logo .brand{font-size:0}.logo .brand:first-letter{font-size:22px}.nav-label,.nav button .nav-text,.sidebar-bottom .user-info{display:none}.nav button{justify-content:center;font-size:18px;padding:13px 5px}.sidebar-bottom{padding:14px 5px}.main{margin-left:72px;padding:20px 14px}.topbar{align-items:flex-start;flex-direction:column}.top-actions{width:100%;flex-wrap:wrap}.top-actions select{flex:1}.kpis{grid-template-columns:1fr 1fr}.two-col,.three-col{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}}
+@media(max-width:420px){.kpis,.platform-grid{grid-template-columns:1fr}.kpi-value{font-size:24px}}
+@media print{.sidebar,.topbar,.no-print,button,.file-label{display:none!important}.main{margin:0;padding:0}.page{display:none!important}#dashboard{display:block!important}.card{break-inside:avoid;background:white;color:#111;border:1px solid #ccc}.muted,.kpi-top{color:#555}.app{display:block}.chart-card{height:auto}}
+</style>
+</head>
+<body>
+<div id="loginScreen" class="login-wrap">
+ <div class="login-card">
+  <div class="brand">GROWTH<span>VISION</span></div>
+  <h1>Client Portal</h1><p class="muted">Sign in to view your marketing performance.</p>
+  <div class="field"><label>Email</label><input id="loginEmail" type="email" value="admin@growthvision.demo" autocomplete="username"></div>
+  <div class="field"><label>Password</label><input id="loginPassword" type="password" value="demo1234" autocomplete="current-password"></div>
+  <button style="width:100%;margin-top:8px" onclick="login()">Sign in</button>
+  <div class="hint">Demo access: <b>admin@growthvision.demo</b> / <b>demo1234</b><br>This is a local demo login, not secure production authentication.</div>
+ </div>
+</div>
+<div id="app" class="app">
+ <aside class="sidebar">
+  <div class="logo"><div class="brand">GROWTH<span>VISION</span></div><div class="small muted">MARKETING INTELLIGENCE</div></div>
+  <div class="nav-label">WORKSPACE</div>
+  <nav class="nav">
+   <button class="active" data-page="dashboard" onclick="showPage('dashboard',this)"><span>▦</span><span class="nav-text">Overview</span></button>
+   <button data-page="clients" onclick="showPage('clients',this)"><span>♙</span><span class="nav-text">Clients</span></button>
+   <button data-page="data" onclick="showPage('data',this)"><span>＋</span><span class="nav-text">Update Metrics</span></button>
+   <button data-page="reports" onclick="showPage('reports',this)"><span>▤</span><span class="nav-text">Reports & Data</span></button>
+   <button data-page="integrations" onclick="showPage('integrations',this)"><span>⌘</span><span class="nav-text">Integrations</span></button>
+  </nav>
+  <div class="sidebar-bottom"><div class="user-chip"><div class="avatar">A</div><div class="user-info"><b>Administrator</b><div class="small muted">Demo workspace</div></div></div></div>
+ </aside>
+ <main class="main">
+  <header class="topbar">
+   <div><div class="small green">WORKSPACE / PERFORMANCE</div><h1 id="pageTitle">Overview</h1></div>
+   <div class="top-actions no-print"><select id="clientFilter" onchange="renderDashboard()"><option value="all">All clients</option></select><button class="yellow" onclick="window.print()">Export PDF</button><button class="secondary" onclick="logout()">Log out</button></div>
+  </header>
+  <section id="dashboard" class="page active">
+   <div class="notice">Demo workspace: sample figures are illustrative. Add your real client metrics in <b>Update Metrics</b> or import a CSV file.</div>
+   <div class="grid kpis">
+    <div class="card"><div class="kpi-top">TOTAL REACH <span class="kpi-icon">◉</span></div><div class="kpi-value" id="kReach">0</div><div class="trend">Across selected clients</div></div>
+    <div class="card"><div class="kpi-top">IMPRESSIONS <span class="kpi-icon">▤</span></div><div class="kpi-value" id="kImpressions">0</div><div class="trend">Content visibility</div></div>
+    <div class="card"><div class="kpi-top">ENGAGEMENTS <span class="kpi-icon">♡</span></div><div class="kpi-value" id="kEngagements">0</div><div class="trend">Likes, comments & shares</div></div>
+    <div class="card"><div class="kpi-top">LEADS <span class="kpi-icon">✦</span></div><div class="kpi-value" id="kLeads">0</div><div class="trend">Reported enquiries</div></div>
+   </div>
+   <div class="section-head"><h2>Performance analytics</h2><span class="small muted" id="periodLabel">Current reporting data</span></div>
+   <div class="grid charts">
+    <div class="card chart-card"><h3 style="margin:0 0 14px">Reach & impressions</h3><canvas id="performanceChart"></canvas></div>
+    <div class="card chart-card"><h3 style="margin:0 0 14px">Platform engagement mix</h3><canvas id="platformChart"></canvas></div>
+   </div>
+   <div class="section-head"><h2>Platform breakdown</h2><span class="small muted">Selected client scope</span></div>
+   <div class="grid platform-grid" id="platformCards"></div>
+   <div class="section-head"><h2>Recent client activity</h2></div>
+   <div class="card table-wrap"><table><thead><tr><th>Client</th><th>Platform</th><th>Reach</th><th>Leads</th><th>Reporting date</th></tr></thead><tbody id="activityRows"></tbody></table></div>
+  </section>
+  <section id="clients" class="page">
+   <div class="section-head"><h2>Client management</h2><button onclick="document.getElementById('clientForm').scrollIntoView({behavior:'smooth'})">＋ Add client</button></div>
+   <div class="card"><div class="table-wrap"><table><thead><tr><th>Client</th><th>Business / niche</th><th>Email</th><th>Actions</th></tr></thead><tbody id="clientRows"></tbody></table></div></div>
+   <div class="section-head" id="clientForm"><h2>Add a client</h2></div>
+   <div class="card"><div class="form-grid">
+    <div><label>Client / business name</label><input id="newClientName" placeholder="e.g. Royal Dental Clinic"></div>
+    <div><label>Business category</label><input id="newClientNiche" placeholder="e.g. Healthcare"></div>
+    <div class="full"><label>Contact email (optional)</label><input id="newClientEmail" type="email" placeholder="client@example.com"></div>
+   </div><div class="actions"><button onclick="addClient()">Save client</button></div></div>
+  </section>
+  <section id="data" class="page">
+   <div class="section-head"><h2>Update client metrics</h2></div>
+   <div class="notice">Enter figures from the client's platform insights. Keep the reporting date consistent. This demo stores data in this browser only.</div>
+   <div class="card"><div class="form-grid">
+    <div><label>Client</label><select id="metricClient"></select></div>
+    <div><label>Platform</label><select id="metricPlatform"><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>Google Ads</option><option>LinkedIn</option><option>YouTube</option></select></div>
+    <div><label>Reach</label><input id="metricReach" type="number" min="0" placeholder="e.g. 12500"></div>
+    <div><label>Impressions</label><input id="metricImpressions" type="number" min="0" placeholder="e.g. 24000"></div>
+    <div><label>Engagements</label><input id="metricEngagements" type="number" min="0" placeholder="e.g. 1800"></div>
+    <div><label>Leads</label><input id="metricLeads" type="number" min="0" placeholder="e.g. 75"></div>
+    <div><label>Ad spend (optional)</label><input id="metricSpend" type="number" min="0" step=".01" placeholder="e.g. 250"></div>
+    <div><label>Conversions (optional)</label><input id="metricConversions" type="number" min="0" placeholder="e.g. 18"></div>
+    <div class="full"><label>Reporting date</label><input id="metricDate" type="date"></div>
+   </div><div class="actions"><button onclick="saveMetric()">Save metrics</button><button class="secondary" onclick="clearMetricForm()">Clear form</button></div></div>
+  </section>
+  <section id="reports" class="page">
+   <div class="section-head"><h2>Reports & data management</h2><div class="actions" style="margin:0"><label class="file-label">Import CSV<input id="csvFile" type="file" accept=".csv,text/csv" onchange="importCSV(event)"></label><button class="yellow" onclick="window.print()">Export PDF</button></div></div>
+   <div class="notice">CSV columns: client, platform, reach, impressions, engagements, leads, spend, conversions, date. Client names must match an existing client.</div>
+   <div class="card"><h3>All reported metrics</h3><div class="table-wrap"><table><thead><tr><th>Date</th><th>Client</th><th>Platform</th><th>Reach</th><th>Impressions</th><th>Engagements</th><th>Leads</th><th>Spend</th><th></th></tr></thead><tbody id="metricRows"></tbody></table></div><div class="actions"><button class="secondary" onclick="downloadCSV()">Download CSV template / data</button><button class="danger" onclick="resetDemo()">Reset demo data</button></div></div>
+  </section>
+  <section id="integrations" class="page">
+   <div class="section-head"><h2>Platform integrations</h2></div>
+   <div class="notice">Automatic reporting is not activated. Each platform requires approved API access, client authorization and a secure server to protect tokens.</div>
+   <div class="grid two-col">
+    <div class="card"><div class="client-row"><h3>Meta (Facebook & Instagram)</h3><span class="tag">Not connected</span></div><p class="muted">Requires Meta developer app, permissions and client asset authorization. Insights availability depends on account type and permissions.</p><button class="secondary" disabled>Connection setup requires credentials</button></div>
+    <div class="card"><div class="client-row"><h3>TikTok</h3><span class="tag">Not connected</span></div><p class="muted">Requires TikTok developer access, approved scopes and authorization from each client.</p><button class="secondary" disabled>Connection setup requires credentials</button></div>
+    <div class="card"><div class="client-row"><h3>Google Ads</h3><span class="tag">Not connected</span></div><p class="muted">Requires Google Ads API access, developer token, OAuth consent and customer account permissions.</p><button class="secondary" disabled>Connection setup requires credentials</button></div>
+    <div class="card"><div class="client-row"><h3>LinkedIn & YouTube</h3><span class="tag">Not connected</span></div><p class="muted">Requires the relevant platform APIs and authorized client accounts.</p><button class="secondary" disabled>Connection setup requires credentials</button></div>
+   </div>
+   <div class="section-head"><h2>Production launch checklist</h2></div>
+   <div class="card"><p>✓ Dashboard interface and client reporting workflow</p><p>✓ Manual metrics entry and CSV import/export</p><p>○ Secure server-side login and client-specific permissions</p><p>○ Database and cloud backup</p><p>○ Platform OAuth/API connections</p><p>○ Scheduled automated reporting and email delivery</p></div>
+  </section>
+ </main>
+</div>
+<script>
+const seedClients=[
+ {id:1,name:'Royal Dental Clinic',niche:'Healthcare',email:'hello@royaldental.demo'},
+ {id:2,name:'Urban Style Store',niche:'E-commerce',email:'team@urbanstyle.demo'},
+ {id:3,name:'Apex Fitness',niche:'Fitness',email:'info@apexfitness.demo'}
+];
+const seedMetrics=[
+ {id:1,clientId:1,platform:'Instagram',reach:18400,impressions:29600,engagements:2180,leads:86,spend:320,conversions:24,date:'2026-12-12'},
+ {id:2,clientId:1,platform:'Facebook',reach:12600,impressions:22100,engagements:940,leads:43,spend:180,conversions:12,date:'2026-12-13'},
+ {id:3,clientId:2,platform:'TikTok',reach:42600,impressions:68200,engagements:7900,leads:112,spend:0,conversions:31,date:'2026-12-14'},
+ {id:4,clientId:2,platform:'Instagram',reach:23800,impressions:39100,engagements:3300,leads:54,spend:240,conversions:19,date:'2026-12-15'},
+ {id:5,clientId:3,platform:'Facebook',reach:15700,impressions:24300,engagements:1420,leads:67,spend:210,conversions:28,date:'2026-12-16'},
+ {id:6,clientId:3,platform:'Instagram',reach:21900,impressions:33700,engagements:2870,leads:91,spend:275,conversions:35,date:'2026-12-17'}
+];
+let clients=JSON.parse(localStorage.getItem('gv_clients')||'null')||seedClients;
+let metrics=JSON.parse(localStorage.getItem('gv_metrics')||'null')||seedMetrics;
+let performanceChart=null,platformChart=null;
+const $=id=>document.getElementById(id);
+function persist(){localStorage.setItem('gv_clients',JSON.stringify(clients));localStorage.setItem('gv_metrics',JSON.stringify(metrics))}
+function login(){if($('loginEmail').value.trim().toLowerCase()==='admin@growthvision.demo'&&$('loginPassword').value==='demo1234'){$('loginScreen').style.display='none';$('app').style.display='block';init()}else alert('Demo login details are incorrect. Use admin@growthvision.demo / demo1234.')}
+function logout(){$('app').style.display='none';$('loginScreen').style.display='grid'}
+function showPage(name,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(name).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');$('pageTitle').textContent=({dashboard:'Overview',clients:'Clients',data:'Update Metrics',reports:'Reports & Data',integrations:'Integrations'})[name];if(name==='clients')renderClients();if(name==='reports')renderMetrics()}
+function init(){fillClientSelectors();$('metricDate').value=new Date().toISOString().slice(0,10);renderAll()}
+function fillClientSelectors(){const opts=clients.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('');$('metricClient').innerHTML=opts||'<option value="">Add a client first</option>';$('clientFilter').innerHTML='<option value="all">All clients</option>'+opts}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(n){return Number(n||0).toLocaleString()}
+function selectedMetrics(){const f=$('clientFilter').value;return metrics.filter(m=>f==='all'||String(m.clientId)===f)}
+function renderDashboard(){const ms=selectedMetrics(),sum=k=>ms.reduce((a,m)=>a+Number(m[k]||0),0);$('kReach').textContent=fmt(sum('reach'));$('kImpressions').textContent=fmt(sum('impressions'));$('kEngagements').textContent=fmt(sum('engagements'));$('kLeads').textContent=fmt(sum('leads'));
+ const platforms={};ms.forEach(m=>{platforms[m.platform]=(platforms[m.platform]||0)+Number(m.engagements||0)});
+ $('platformCards').innerHTML=['Instagram','Facebook','TikTok','Google Ads'].map(p=>`<div class="card platform"><div><div class="muted small">${p.toUpperCase()}</div><strong>${fmt(platforms[p]||0)}</strong><div class="small muted">engagements</div></div><span class="tag">${platforms[p]?'Reported':'No data'}</span></div>`).join('');
+ $('activityRows').innerHTML=ms.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8).map(m=>{let c=clients.find(x=>x.id===m.clientId);return `<tr><td>${esc(c?.name||'Unknown')}</td><td>${esc(m.platform)}</td><td>${fmt(m.reach)}</td><td>${fmt(m.leads)}</td><td>${esc(m.date)}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">No metrics yet. Add data to get started.</td></tr>';
+ const labels=['Instagram','Facebook','TikTok','Google Ads','LinkedIn','YouTube'];const vals=labels.map(p=>platforms[p]||0);
+ if(performanceChart)performanceChart.destroy();performanceChart=new Chart($('performanceChart'),{type:'line',data:{labels:ms.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(m=>m.date),datasets:[{label:'Reach',data:ms.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(m=>m.reach),borderColor:'#39ff14',backgroundColor:'#39ff1422',fill:true,tension:.35},{label:'Impressions',data:ms.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(m=>m.impressions),borderColor:'#ffd84d',backgroundColor:'transparent',tension:.35}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#c9d5cc'}}},scales:{x:{ticks:{color:'#9aaba0'},grid:{color:'#26382e'}},y:{ticks:{color:'#9aaba0'},grid:{color:'#26382e'}}}}});
+ if(platformChart)platformChart.destroy();platformChart=new Chart($('platformChart'),{type:'doughnut',data:{labels,datasets:[{data:vals,backgroundColor:['#39ff14','#ffd84d','#43b7ff','#bd8cff','#ff8d65','#65dfc0'],borderColor:'#101916',borderWidth:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{color:'#c9d5cc',boxWidth:10}}}}});
+}
+function renderAll(){fillClientSelectors();renderDashboard();renderClients();renderMetrics()}
+function addClient(){const name=$('newClientName').value.trim();if(!name){alert('Please enter a client name.');return}clients.push({id:Date.now(),name,niche:$('newClientNiche').value.trim(),email:$('newClientEmail').value.trim()});$('newClientName').value=$('newClientNiche').value=$('newClientEmail').value='';persist();renderAll();alert('Client added.')}
+function renderClients(){$('clientRows').innerHTML=clients.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${esc(c.niche)}</td><td>${esc(c.email)}</td><td><button class="danger" onclick="deleteClient(${c.id})">Delete</button></td></tr>`).join('')||'<tr><td colspan="4" class="empty">No clients added.</td></tr>'}
+function deleteClient(id){if(!confirm('Delete this client and their metrics?'))return;clients=clients.filter(c=>c.id!==id);metrics=metrics.filter(m=>m.clientId!==id);persist();renderAll()}
+function saveMetric(){const clientId=Number($('metricClient').value);if(!clientId){alert('Please add a client first.');return}const date=$('metricDate').value;if(!date){alert('Please select a reporting date.');return}const num=id=>Math.max(0,Number($(id).value)||0);metrics.push({id:Date.now(),clientId,platform:$('metricPlatform').value,reach:num('metricReach'),impressions:num('metricImpressions'),engagements:num('metricEngagements'),leads:num('metricLeads'),spend:num('metricSpend'),conversions:num('metricConversions'),date});persist();clearMetricForm();renderAll();alert('Metrics saved successfully.')}
+function clearMetricForm(){['metricReach','metricImpressions','metricEngagements','metricLeads','metricSpend','metricConversions'].forEach(id=>$(id).value='')}
+function renderMetrics(){$('metricRows').innerHTML=metrics.slice().sort((a,b)=>b.date.localeCompare(a.date)).map(m=>{const c=clients.find(x=>x.id===m.clientId);return `<tr><td>${esc(m.date)}</td><td>${esc(c?.name||'Unknown')}</td><td>${esc(m.platform)}</td><td>${fmt(m.reach)}</td><td>${fmt(m.impressions)}</td><td>${fmt(m.engagements)}</td><td>${fmt(m.leads)}</td><td>${fmt(m.spend)}</td><td><button class="danger" onclick="deleteMetric(${m.id})">Delete</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">No metrics available.</td></tr>'}
+function deleteMetric(id){metrics=metrics.filter(m=>m.id!==id);persist();renderAll()}
+function downloadCSV(){const rows=[['date','client','platform','reach','impressions','engagements','leads','spend','conversions'],...metrics.map(m=>[m.date,clients.find(c=>c.id===m.clientId)?.name||'',m.platform,m.reach,m.impressions,m.engagements,m.leads,m.spend,m.conversions])];const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='growthvision-report.csv';a.click();URL.revokeObjectURL(a.href)}
+function importCSV(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=()=>{try{const lines=String(reader.result).split(/\r?\n/).filter(Boolean);const headers=parseCSV(lines.shift()).map(x=>x.toLowerCase().trim());let added=0;for(const line of lines){const vals=parseCSV(line),o={};headers.forEach((h,i)=>o[h]=vals[i]??'');const c=clients.find(x=>x.name.toLowerCase()===String(o.client||'').toLowerCase());if(!c)continue;metrics.push({id:Date.now()+added,clientId:c.id,platform:o.platform||'Instagram',reach:+o.reach||0,impressions:+o.impressions||0,engagements:+o.engagements||0,leads:+o.leads||0,spend:+o.spend||0,conversions:+o.conversions||0,date:o.date||new Date().toISOString().slice(0,10)});added++}persist();renderAll();alert(`${added} rows imported. Rows with unknown client names were skipped.`)}catch(err){alert('Could not read this CSV. Please check the format.')}e.target.value=''};reader.readAsText(file)}
+function parseCSV(line){const out=[];let cur='',q=false;for(let i=0;i<line.length;i++){const ch=line[i];if(ch==='"'&&line[i+1]==='"'&&q){cur+='"';i++}else if(ch==='"')q=!q;else if(ch===','&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out}
+function resetDemo(){if(!confirm('Reset all clients and metrics to the original sample data?'))return;clients=JSON.parse(JSON.stringify(seedClients));metrics=JSON.parse(JSON.stringify(seedMetrics));persist();renderAll()}
+</script>
+</body>
+</html>
